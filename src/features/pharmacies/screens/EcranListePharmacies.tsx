@@ -43,7 +43,7 @@ export function EcranListePharmacies() {
         }}
       >
         <EnteteListePharmacies
-          onOuvrirCarte={() => router.replace("/accueil/index")}
+          onOuvrirCarte={() => router.replace("/accueil")}
         />
 
         <BarreRechercheCarte

@@ -25,7 +25,7 @@ export function EcranConnexion() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
   const { control, soumettre } = useFormulaireConnexion(() =>
-    router.replace("/accueil/index"),
+    router.replace("/accueil"),
   );
 
   return (

@@ -50,9 +50,7 @@ export function EcranDetailOfficine() {
             accessibilityRole="button"
             accessibilityLabel="Retour à la carte"
             onPress={() =>
-              router.canGoBack()
-                ? router.back()
-                : router.replace("/accueil/index")
+              router.canGoBack() ? router.back() : router.replace("/accueil")
             }
             style={{
               minHeight: 42,

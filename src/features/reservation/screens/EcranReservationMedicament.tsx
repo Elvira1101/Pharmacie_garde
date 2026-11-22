@@ -31,7 +31,7 @@ export function EcranReservationMedicament() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.dismissTo("/accueil/index");
+      router.dismissTo("/accueil");
     }
   }
 
@@ -217,7 +217,7 @@ export function EcranReservationMedicament() {
                 type="secondaire"
                 libelle="Retourner sur la carte"
                 icone="map-outline"
-                onPress={() => router.dismissTo("/accueil/index")}
+                onPress={() => router.dismissTo("/accueil")}
               />
             </View>
           ) : null}

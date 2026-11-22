@@ -39,7 +39,7 @@ export default function LayoutOnglets() {
                 cle === "accueil" &&
                 !event.defaultPrevented
               ) {
-                router.dismissTo("/accueil/index");
+                router.dismissTo("/accueil");
               }
             }}
           />

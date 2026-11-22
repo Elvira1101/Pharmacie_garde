@@ -25,7 +25,7 @@ export function EcranInscription() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
   const { control, force, soumettre } = useFormulaireInscription(() =>
-    router.replace("/accueil/index"),
+    router.replace("/accueil"),
   );
 
   return (
