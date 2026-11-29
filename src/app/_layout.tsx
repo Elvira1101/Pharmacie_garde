@@ -33,6 +33,14 @@ function NavigateurRacine() {
             animation: "slide_from_bottom",
           }}
         />
+        <Stack.Screen name="paiement" />
+        <Stack.Screen
+          name="paiement-confirme"
+          options={{
+            presentation: "modal",
+            animation: "slide_from_bottom",
+          }}
+        />
       </Stack>
     </>
   );

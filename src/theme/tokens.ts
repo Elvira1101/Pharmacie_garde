@@ -32,6 +32,13 @@ export const couleurs = {
     erreurConteneur: "#FEE2E2", // Fond doux d'alerte / urgence / déconnexion
     succes: "#16A34A", // Statut ouvert / de garde
     etoile: "#D97706", // Étoile de notation (avis officine)
+    avertissement: "#D97706", // Bordure et icône mode démonstration
+    avertissementConteneur: "#FFFBEB", // Fond crème bannière démonstration
+    avertissementBadge: "#FDE68A", // Pastille SIMULATION
+    avertissementTexte: "#78350F", // Texte lisible sur fond crème
+    momoJaune: "#FACC15", // Pastille marque MTN MoMo
+    momoTexte: "#0F172A", // Texte noir sur jaune MTN MoMo
+    orangeMoney: "#EA580C", // Pastille marque Orange Money
     localisation: "#0284C7", // Point bleu de géolocalisation utilisateur
     localisationHalo: "rgba(2, 132, 199, 0.22)", // Halo du point de géolocalisation
     carteFond: "#EDF2E8", // Fond de carte clair Bastos
@@ -57,6 +64,13 @@ export const couleurs = {
     erreurConteneur: "#3B181E", // Fond doux d'alerte / déconnexion nocturne
     succes: "#4ADE80", // Statut ouvert / actif en mode sombre
     etoile: "#FBBF24", // Étoile de notation en mode sombre
+    avertissement: "#F59E0B", // Bordure et icône mode démonstration nocturne
+    avertissementConteneur: "#2A1F0D", // Fond ambré sombre bannière démonstration
+    avertissementBadge: "#78350F", // Pastille SIMULATION en mode sombre
+    avertissementTexte: "#FDE68A", // Texte lisible ambré en mode sombre
+    momoJaune: "#FACC15", // Pastille marque MTN MoMo
+    momoTexte: "#0F172A", // Texte noir sur jaune MTN MoMo
+    orangeMoney: "#F97316", // Pastille marque Orange Money en mode sombre
     localisation: "#38BDF8", // Point bleu lumineux en mode sombre
     localisationHalo: "rgba(56, 189, 248, 0.28)", // Halo nocturne de géolocalisation
     carteFond: "#12161E", // Fond de carte nocturne Bastos

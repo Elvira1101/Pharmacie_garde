@@ -25,7 +25,16 @@ export function EcranReservationMedicament() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const pharmacie = pharmaciesService.obtenirPharmacieParId(id);
 
-  const formulaire = useFormulaireReservation();
+  const formulaire = useFormulaireReservation((donnees) => {
+    router.push({
+      pathname: "/paiement",
+      params: {
+        id: pharmacie.id,
+        medicament: donnees.nomMedicament,
+        quantite: donnees.quantite,
+      },
+    });
+  });
 
   function fermerModale() {
     if (router.canGoBack()) {
@@ -98,12 +107,7 @@ export function EcranReservationMedicament() {
                 placeholder="Ex: Paracétamol 1000mg, Amoxicilline..."
                 value={value}
                 onBlur={onBlur}
-                onChangeText={(texte) => {
-                  onChange(texte);
-                  if (formulaire.derniereDemande) {
-                    formulaire.reinitialiserConfirmation();
-                  }
-                }}
+                onChangeText={onChange}
                 erreur={fieldState.error?.message}
                 suffixe={
                   <Ionicons
@@ -180,49 +184,7 @@ export function EcranReservationMedicament() {
             </Texte>
           </View>
 
-          {/* Message de confirmation après soumission valide + dismissTo */}
-          {formulaire.derniereDemande ? (
-            <View
-              accessibilityLiveRegion="polite"
-              style={{
-                gap: espacements.s,
-                padding: espacements.m - espacements.xs,
-                borderRadius: rayons.moyen,
-                backgroundColor: couleurs.primaireConteneur,
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: espacements.s,
-                }}
-              >
-                <Ionicons
-                  name="checkmark-circle"
-                  size={20}
-                  color={couleurs.primaire}
-                />
-                <Texte
-                  variante="legende"
-                  poids="semiGras"
-                  couleur="primaire"
-                  style={{ flex: 1 }}
-                >
-                  {`Demande transmise à ${pharmacie.nom} (${formulaire.derniereDemande.nomMedicament} · ${formulaire.derniereDemande.quantite}).`}
-                </Texte>
-              </View>
-
-              <Bouton
-                type="secondaire"
-                libelle="Retourner sur la carte"
-                icone="map-outline"
-                onPress={() => router.dismissTo("/accueil")}
-              />
-            </View>
-          ) : null}
-
-          {/* Bouton principal : Continuer › */}
+          {/* Bouton principal : Continuer › vers le paiement */}
           <View style={{ paddingTop: espacements.xs }}>
             <Bouton
               libelle="Continuer"
