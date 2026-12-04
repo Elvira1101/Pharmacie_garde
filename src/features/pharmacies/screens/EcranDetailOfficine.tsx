@@ -133,7 +133,7 @@ export function EcranDetailOfficine() {
         {/* Bloc structuré : Adresse, Plages de garde, Astreinte & Services */}
         <BlocInfosOfficine pharmacie={pharmacie} />
 
-        {/* Mini-carte d'itinéraire et bouton Ouvrir GPS */}
+        {/* Mini-carte d'aperçu et bouton Itinéraire GPS */}
         <MiniCarteItineraire pharmacie={pharmacie} />
 
         {/* Note d'information : Service prioritaire de nuit */}

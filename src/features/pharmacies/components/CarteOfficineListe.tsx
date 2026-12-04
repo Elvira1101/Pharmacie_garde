@@ -13,7 +13,7 @@ export type CarteOfficineListeProps = {
   onOuvrirDetail: (pharmacie: PharmacieGarde) => void;
 };
 
-/** Carte d'officine de la vue Liste : badges, favori, distance et actions Appeler / Itinéraire. */
+/** Carte d'officine de la vue Liste : badges, favori, distance et actions Appeler / Détails. */
 export function CarteOfficineListe({
   pharmacie,
   favori,
@@ -199,7 +199,7 @@ export function CarteOfficineListe({
         ) : null}
       </View>
 
-      {/* Ligne 4 : Boutons d'action Appeler & Itinéraire */}
+      {/* Ligne 4 : Boutons d'action Appeler & Détails */}
       <View
         style={{
           flexDirection: "row",
@@ -215,8 +215,8 @@ export function CarteOfficineListe({
           style={{ flex: 1 }}
         />
         <Bouton
-          libelle="Itinéraire"
-          icone="navigate-outline"
+          libelle="Détails"
+          icone="information-circle-outline"
           onPress={() => onOuvrirDetail(pharmacie)}
           style={{ flex: 1 }}
         />

@@ -1,5 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useState,
+  type ComponentProps,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from "react";
 import {
   Pressable,
   StyleSheet,
@@ -25,6 +31,8 @@ export type ChampSaisieProps = Omit<TextInputProps, "style"> & {
   prefixe?: ReactNode;
   /** Élément affiché à droite (ignoré si `secureTextEntry` : l'œil est ajouté). */
   suffixe?: ReactNode;
+  /** Référence vers le `TextInput` interne (enchaînement clavier). */
+  refSaisie?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 /** Champ de saisie 48 px, rayon 12 — états normal, focus (halo) et erreur (message). */
@@ -35,6 +43,7 @@ export function ChampSaisie({
   iconeGauche,
   prefixe,
   suffixe,
+  refSaisie,
   secureTextEntry,
   onFocus,
   onBlur,
@@ -97,6 +106,7 @@ export function ChampSaisie({
         )}
         {prefixe}
         <TextInput
+          ref={refSaisie}
           {...reste}
           accessibilityLabel={etiquette}
           secureTextEntry={estMotDePasse && masque}

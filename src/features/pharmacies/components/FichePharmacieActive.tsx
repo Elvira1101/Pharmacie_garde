@@ -80,7 +80,7 @@ export function FichePharmacieActive({
         </View>
       </Pressable>
 
-      {/* Actions Appeler & Itinéraire (48 px) */}
+      {/* Actions Appeler & Détails (48 px) */}
       <View
         style={{
           flexDirection: "row",
@@ -96,8 +96,8 @@ export function FichePharmacieActive({
           style={{ flex: 1 }}
         />
         <Bouton
-          libelle="Itinéraire"
-          icone="navigate-outline"
+          libelle="Détails"
+          icone="information-circle-outline"
           onPress={() => onOuvrirDetail?.(pharmacie)}
           style={{ flex: 1 }}
         />

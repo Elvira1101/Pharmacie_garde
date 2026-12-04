@@ -45,6 +45,7 @@ export const couleurs = {
     carteParc: "#DCEAE0", // Espaces verts de la carte en mode clair
     carteRoute: "#FFFFFF", // Axes principaux de la carte en mode clair
     carteRouteSecondaire: "#F8FAF7", // Voies secondaires de la carte en mode clair
+    voile: "rgba(15, 23, 42, 0.52)", // Fond assombri derrière une fenêtre modale
   },
 
   // Mode Sombre
@@ -77,6 +78,7 @@ export const couleurs = {
     carteParc: "#162029", // Espaces verts nocturnes
     carteRoute: "#263342", // Axes principaux nocturnes
     carteRouteSecondaire: "#1F2937", // Voies secondaires nocturnes
+    voile: "rgba(2, 6, 23, 0.72)", // Fond assombri derrière une fenêtre modale nocturne
   },
 } as const;
 

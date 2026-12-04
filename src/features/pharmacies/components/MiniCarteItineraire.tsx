@@ -100,7 +100,7 @@ export function MiniCarteItineraire({ pharmacie }: MiniCarteItineraireProps) {
         </Texte>
       </View>
 
-      {/* Contenu superposé : Itinéraire + Bouton Ouvrir GPS */}
+      {/* Contenu superposé : Rue & Bouton Itinéraire GPS */}
       <View
         style={{
           flexDirection: "row",
@@ -135,7 +135,7 @@ export function MiniCarteItineraire({ pharmacie }: MiniCarteItineraireProps) {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Ouvrir l'itinéraire dans le GPS"
+          accessibilityLabel="Lancer l'itinéraire GPS vers l'officine"
           onPress={ouvrirGps}
           style={({ pressed }) => ({
             flexDirection: "row",
@@ -150,14 +150,14 @@ export function MiniCarteItineraire({ pharmacie }: MiniCarteItineraireProps) {
             boxShadow: "0 2px 6px rgba(15, 23, 42, 0.16)",
           })}
         >
-          <Texte variante="legende" poids="semiGras" couleur="surPrimaire">
-            Ouvrir GPS
-          </Texte>
           <Ionicons
-            name="open-outline"
+            name="navigate-outline"
             size={15}
             color={couleurs.surPrimaire}
           />
+          <Texte variante="legende" poids="semiGras" couleur="surPrimaire">
+            Itinéraire
+          </Texte>
         </Pressable>
       </View>
     </View>

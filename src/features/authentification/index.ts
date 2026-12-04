@@ -1,4 +1,8 @@
 export { CarteUrgenceConnexion } from "./components/CarteUrgenceConnexion";
+export {
+  ConfirmationInscription,
+  type ConfirmationInscriptionProps,
+} from "./components/ConfirmationInscription";
 export { EncartGardeNuit } from "./components/EncartGardeNuit";
 export { EnteteInscription } from "./components/EnteteInscription";
 export {

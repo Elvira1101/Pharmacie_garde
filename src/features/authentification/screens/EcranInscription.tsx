@@ -1,11 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useRef, useState, type ComponentRef } from "react";
 import { Controller } from "react-hook-form";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
+  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,19 +17,32 @@ import { Bouton, ChampSaisie, Texte } from "@/components/ui";
 import { useTheme } from "@/theme";
 import { formaterTelephone } from "@/utils/validation";
 
+import { ConfirmationInscription } from "../components/ConfirmationInscription";
 import { EnteteInscription } from "../components/EnteteInscription";
 import { IndicateurForceMotDePasse } from "../components/IndicateurForceMotDePasse";
 import { PrefixeTelephone } from "../components/PrefixeTelephone";
 import { SelecteurRole } from "../components/SelecteurRole";
 import { useFormulaireInscription } from "../hooks/useFormulaireInscription";
+import type { DonneesInscription } from "../schemas/authSchemas";
 
 /** Écran 3 — Inscription : formulaire validé avec React Hook Form & Zod. */
 export function EcranInscription() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
-  const { control, force, soumettre } = useFormulaireInscription(() =>
-    router.replace("/accueil"),
-  );
+  const refTelephone = useRef<ComponentRef<typeof TextInput>>(null);
+  const refMotDePasse = useRef<ComponentRef<typeof TextInput>>(null);
+  const [donneesConfirmees, setDonneesConfirmees] =
+    useState<DonneesInscription | null>(null);
+
+  const { control, force, soumettre } = useFormulaireInscription((donnees) => {
+    Keyboard.dismiss();
+    setDonneesConfirmees(donnees);
+  });
+
+  function accederAccueil() {
+    setDonneesConfirmees(null);
+    router.replace("/accueil");
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: couleurs.arrierePlan }}>
@@ -81,6 +97,8 @@ export function EcranInscription() {
                   autoCapitalize="words"
                   autoComplete="name"
                   textContentType="name"
+                  returnKeyType="next"
+                  onSubmitEditing={() => refTelephone.current?.focus()}
                   value={value}
                   onBlur={onBlur}
                   onChangeText={onChange}
@@ -94,6 +112,7 @@ export function EcranInscription() {
               name="telephone"
               render={({ field: { onChange, onBlur, value }, fieldState }) => (
                 <ChampSaisie
+                  refSaisie={refTelephone}
                   etiquette="Numéro de téléphone"
                   indice="WhatsApp / SMS d'urgence"
                   prefixe={<PrefixeTelephone />}
@@ -108,6 +127,8 @@ export function EcranInscription() {
                   keyboardType="phone-pad"
                   autoComplete="tel"
                   textContentType="telephoneNumber"
+                  returnKeyType="next"
+                  onSubmitEditing={() => refMotDePasse.current?.focus()}
                   maxLength={12}
                   value={value}
                   onBlur={onBlur}
@@ -126,6 +147,7 @@ export function EcranInscription() {
                   fieldState,
                 }) => (
                   <ChampSaisie
+                    refSaisie={refMotDePasse}
                     etiquette="Mot de passe"
                     indice="Min. 8 caractères"
                     iconeGauche="lock-closed-outline"
@@ -133,6 +155,8 @@ export function EcranInscription() {
                     secureTextEntry
                     autoComplete="new-password"
                     textContentType="newPassword"
+                    returnKeyType="done"
+                    onSubmitEditing={() => void soumettre()}
                     value={value}
                     onBlur={onBlur}
                     onChangeText={onChange}
@@ -192,6 +216,11 @@ export function EcranInscription() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ConfirmationInscription
+        donnees={donneesConfirmees}
+        onContinuer={accederAccueil}
+      />
     </SafeAreaView>
   );
 }

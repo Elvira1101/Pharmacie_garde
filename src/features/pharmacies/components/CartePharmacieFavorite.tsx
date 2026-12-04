@@ -146,7 +146,7 @@ export function CartePharmacieFavorite({
         ) : null}
       </View>
 
-      {/* Actions Appeler & Itinéraire / Détails */}
+      {/* Actions Appeler & Détails */}
       <View style={{ flexDirection: "row", gap: espacements.s }}>
         <Bouton
           type="secondaire"
@@ -157,8 +157,8 @@ export function CartePharmacieFavorite({
         />
         <Bouton
           type={estOuverte ? "primaire" : "secondaire"}
-          libelle={estOuverte ? "Itinéraire" : "Détails"}
-          icone={estOuverte ? "navigate-outline" : "information-circle-outline"}
+          libelle="Détails"
+          icone="information-circle-outline"
           onPress={() => onOuvrirDetail(pharmacie)}
           style={{ flex: 1 }}
         />
