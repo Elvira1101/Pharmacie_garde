@@ -5,42 +5,60 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { FavorisProvider } from "@/features/pharmacies";
+import { useAuthInitializer } from "@/hooks/userAuthInitializer";
+import { useAuthStore } from "@/store/auth";
 import { ThemeProvider, policesACharger, useTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
 function NavigateurRacine() {
   const { couleurs, estSombre } = useTheme();
+  const session = useAuthStore((state) => state.session);
 
   return (
     <>
       <StatusBar style={estSombre ? "light" : "dark"} />
+
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: couleurs.arrierePlan },
+          contentStyle: {
+            backgroundColor: couleurs.arrierePlan,
+          },
         }}
       >
+        {/* Route d'entrée */}
         <Stack.Screen name="index" />
-        <Stack.Screen name="bienvenue" />
-        <Stack.Screen name="connexion" />
-        <Stack.Screen name="inscription" />
-        <Stack.Screen name="(onglets)" />
-        <Stack.Screen
-          name="reservation"
-          options={{
-            presentation: "modal",
-            animation: "slide_from_bottom",
-          }}
-        />
-        <Stack.Screen name="paiement" />
-        <Stack.Screen
-          name="paiement-confirme"
-          options={{
-            presentation: "modal",
-            animation: "slide_from_bottom",
-          }}
-        />
+
+        {/* Routes accessibles sans connexion */}
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="bienvenue" />
+          <Stack.Screen name="connexion" />
+          <Stack.Screen name="inscription" />
+        </Stack.Protected>
+
+        {/* Routes accessibles après connexion */}
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="(onglets)" />
+
+          <Stack.Screen
+            name="reservation"
+            options={{
+              presentation: "modal",
+              animation: "slide_from_bottom",
+            }}
+          />
+
+          <Stack.Screen name="paiement" />
+
+          <Stack.Screen
+            name="paiement-confirme"
+            options={{
+              presentation: "modal",
+              animation: "slide_from_bottom",
+            }}
+          />
+        </Stack.Protected>
       </Stack>
     </>
   );
@@ -50,11 +68,17 @@ export default function LayoutRacine() {
   const [polices, erreurPolices] = useFonts(policesACharger);
   const pret = polices || erreurPolices;
 
-  useEffect(() => {
-    if (pret) SplashScreen.hide();
-  }, [pret]);
+  useAuthInitializer();
 
-  if (!pret) return null;
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
+
+  useEffect(() => {
+    if (pret && !isAuthLoading) {
+      SplashScreen.hideAsync();
+    }
+  }, [pret, isAuthLoading]);
+
+  if (!pret || isAuthLoading) return null;
 
   return (
     <ThemeProvider>
