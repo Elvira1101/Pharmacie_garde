@@ -8,9 +8,12 @@ const LONGUEUR_NUMERO_LOCAL = 9;
 const champTelephoneCameroun = z.string().refine(
   (valeur) => {
     const chiffres = chiffresSeulement(valeur);
+
     return chiffres.length === LONGUEUR_NUMERO_LOCAL && /^[62]/.test(chiffres);
   },
-  { message: "Numéro invalide (ex. 6XX XX XX XX)" },
+  {
+    message: "Numéro invalide (ex. 6XX XX XX XX)",
+  },
 );
 
 const champMotDePasse = z

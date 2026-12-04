@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Controller } from "react-hook-form";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -18,14 +19,31 @@ import { formaterTelephone } from "@/utils/validation";
 import { CarteUrgenceConnexion } from "../components/CarteUrgenceConnexion";
 import { EncartGardeNuit } from "../components/EncartGardeNuit";
 import { PrefixeTelephone } from "../components/PrefixeTelephone";
+import { useAuth } from "../hooks/useAuth";
 import { useFormulaireConnexion } from "../hooks/useFormulaireConnexion";
+import type { DonneesConnexion } from "../schemas/authSchemas";
 
-/** Écran 2 — Connexion : formulaire validé avec React Hook Form & Zod. */
+/** Écran 2 — Connexion : formulaire validé avec React Hook Form et Zod. */
 export function EcranConnexion() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
-  const { control, soumettre } = useFormulaireConnexion(() =>
-    router.replace("/accueil"),
+
+  const { seConnecter, isLoading } = useAuth();
+
+  const { control, soumettre } = useFormulaireConnexion(
+    async (donnees: DonneesConnexion) => {
+      try {
+        await seConnecter(donnees);
+        router.replace("/(onglets)/accueil");
+      } catch (error) {
+        Alert.alert(
+          "Connexion impossible",
+          error instanceof Error
+            ? error.message
+            : "Vérifiez votre numéro et votre mot de passe.",
+        );
+      }
+    },
   );
 
   return (
@@ -56,6 +74,7 @@ export function EcranConnexion() {
               icone="shield-checkmark"
               libelle="Service Officiel • Cameroun"
             />
+
             <View
               style={{
                 flexDirection: "row",
@@ -77,13 +96,15 @@ export function EcranConnexion() {
             </View>
           </View>
 
-          {/* En-tête : Logo + Titre + Sous-titre */}
+          {/* En-tête */}
           <View style={{ gap: espacements.s }}>
             <LogoApp taille={52} />
+
             <View style={{ gap: espacements.xs }}>
               <Texte variante="titre1" accessibilityRole="header">
                 Connexion
               </Texte>
+
               <Texte variante="secondaire" couleur="texteSecondaire">
                 Accédez aux pharmacies de garde ouvertes cette nuit
               </Texte>
@@ -93,7 +114,7 @@ export function EcranConnexion() {
           {/* Encart Flash Info Garde de nuit */}
           <EncartGardeNuit />
 
-          {/* Formulaire vertical (React Hook Form + Zod) */}
+          {/* Formulaire de connexion */}
           <View style={{ gap: espacements.m }}>
             <Controller
               control={control}
@@ -147,6 +168,12 @@ export function EcranConnexion() {
                 accessibilityRole="link"
                 hitSlop={espacements.s}
                 style={{ paddingVertical: espacements.xs }}
+                onPress={() =>
+                  Alert.alert(
+                    "Réinitialisation indisponible",
+                    "La récupération du mot de passe n'est pas configurée. L'adresse email du compte est technique et ne peut pas recevoir un lien consultable.",
+                  )
+                }
               >
                 <Texte
                   variante="legende"
@@ -159,13 +186,13 @@ export function EcranConnexion() {
             </View>
 
             <Bouton
-              libelle="Se connecter"
+              libelle={isLoading ? "Connexion en cours..." : "Se connecter"}
               iconeDroite="arrow-forward"
               onPress={soumettre}
             />
           </View>
 
-          {/* Lien centré vers l'inscription */}
+          {/* Lien vers l'inscription */}
           <View
             style={{
               flexDirection: "row",
@@ -177,6 +204,7 @@ export function EcranConnexion() {
             <Texte variante="secondaire" couleur="texteSecondaire">
               Pas encore de compte ?
             </Texte>
+
             <Pressable
               accessibilityRole="link"
               hitSlop={espacements.s}
@@ -188,7 +216,7 @@ export function EcranConnexion() {
             </Pressable>
           </View>
 
-          {/* Aide d'urgence immédiate sans compte */}
+          {/* Aide d'urgence sans compte */}
           <CarteUrgenceConnexion />
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, Switch, View } from "react-native";
+import { Alert, Pressable, ScrollView, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EnteteAppOfficine } from "@/components/branding";
 import { Texte } from "@/components/ui";
+import { useAuth } from "@/features/authentification/hooks/useAuth";
 import { useFavoris } from "@/features/pharmacies";
 import { useTheme } from "@/theme";
 
@@ -18,6 +19,7 @@ export function EcranProfil() {
     useTheme();
   const router = useRouter();
   const { pharmaciesFavorites, nombreFavoris } = useFavoris();
+  const { seDeconnecter, isLoading } = useAuth();
 
   const resumeFavoris =
     nombreFavoris === 0
@@ -25,6 +27,20 @@ export function EcranProfil() {
       : nombreFavoris === 1
         ? pharmaciesFavorites[0].nom
         : `${pharmaciesFavorites[0].nom} (+${nombreFavoris - 1})`;
+
+  async function quitterCompte() {
+    try {
+      await seDeconnecter();
+      router.replace("/connexion");
+    } catch (error) {
+      Alert.alert(
+        "Déconnexion impossible",
+        error instanceof Error
+          ? error.message
+          : "Une erreur est survenue pendant la déconnexion.",
+      );
+    }
+  }
 
   return (
     <SafeAreaView
@@ -115,7 +131,8 @@ export function EcranProfil() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Se déconnecter"
-          onPress={() => router.replace("/connexion")}
+          disabled={isLoading}
+          onPress={() => void quitterCompte()}
           style={{
             minHeight: espacements.xxl,
             borderRadius: rayons.moyen,

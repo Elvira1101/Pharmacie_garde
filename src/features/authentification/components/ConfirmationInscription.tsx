@@ -20,7 +20,6 @@ export function ConfirmationInscription({
 
   if (!donnees) return null;
 
-  const estPharmacien = donnees.role === "pharmacien";
   const nomCourt = donnees.nom.trim();
 
   return (
@@ -99,9 +98,8 @@ export function ConfirmationInscription({
               couleur="texteSecondaire"
               style={{ textAlign: "center" }}
             >
-              {estPharmacien
-                ? "Votre espace Pharmacien de garde est activé. Vous pouvez accéder au réseau d’officines 24h/24."
-                : "Votre compte est prêt. Localisez en un instant la pharmacie de garde la plus proche, de jour comme de nuit."}
+              Le rôle d’accès est attribué par le serveur. Les rôles Pharmacien
+              et Admin ne peuvent pas être activés depuis l’inscription.
             </Texte>
           </View>
 
@@ -125,10 +123,10 @@ export function ConfirmationInscription({
               }}
             >
               <Texte variante="legende" couleur="texteSecondaire">
-                Profil
+                Rôle d’accès
               </Texte>
               <Texte variante="legende" poids="semiGras">
-                {estPharmacien ? "Pharmacien de garde" : "Utilisateur"}
+                Attribué par le serveur
               </Texte>
             </View>
 
@@ -155,7 +153,7 @@ export function ConfirmationInscription({
               }}
             >
               <Texte variante="legende" couleur="texteSecondaire">
-                Statut du compte
+                Statut de session
               </Texte>
               <View
                 style={{
@@ -173,7 +171,7 @@ export function ConfirmationInscription({
                   }}
                 />
                 <Texte variante="legende" poids="semiGras" couleur="primaire">
-                  Actif 24h/24
+                  Connectée
                 </Texte>
               </View>
             </View>

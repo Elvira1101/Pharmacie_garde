@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import { Controller } from "react-hook-form";
 import {
+  Alert,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -22,26 +23,58 @@ import { EnteteInscription } from "../components/EnteteInscription";
 import { IndicateurForceMotDePasse } from "../components/IndicateurForceMotDePasse";
 import { PrefixeTelephone } from "../components/PrefixeTelephone";
 import { SelecteurRole } from "../components/SelecteurRole";
+import { useAuth } from "../hooks/useAuth";
 import { useFormulaireInscription } from "../hooks/useFormulaireInscription";
 import type { DonneesInscription } from "../schemas/authSchemas";
 
-/** Écran 3 — Inscription : formulaire validé avec React Hook Form & Zod. */
+/** Écran 3 — Inscription : formulaire validé avec React Hook Form et Zod. */
 export function EcranInscription() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
+
   const refTelephone = useRef<ComponentRef<typeof TextInput>>(null);
   const refMotDePasse = useRef<ComponentRef<typeof TextInput>>(null);
+
   const [donneesConfirmees, setDonneesConfirmees] =
     useState<DonneesInscription | null>(null);
 
-  const { control, force, soumettre } = useFormulaireInscription((donnees) => {
-    Keyboard.dismiss();
-    setDonneesConfirmees(donnees);
-  });
+  const { sInscrire, isLoading } = useAuth();
+
+  const { control, force, soumettre } = useFormulaireInscription(
+    async (donnees) => {
+      Keyboard.dismiss();
+
+      try {
+        const resultat = await sInscrire({
+          nom: donnees.nom,
+          telephone: donnees.telephone,
+          motDePasse: donnees.motDePasse,
+          role: donnees.role,
+        });
+
+        if (!resultat.session) {
+          Alert.alert(
+            "Confirmation nécessaire",
+            "Supabase n'a pas ouvert de session après l'inscription. Vérifiez la configuration de confirmation email : l'adresse utilisée par l'application est technique et n'est pas consultable.",
+          );
+          return;
+        }
+
+        setDonneesConfirmees(donnees);
+      } catch (error) {
+        Alert.alert(
+          "Inscription impossible",
+          error instanceof Error
+            ? error.message
+            : "Une erreur est survenue lors de l'inscription.",
+        );
+      }
+    },
+  );
 
   function accederAccueil() {
     setDonneesConfirmees(null);
-    router.replace("/accueil");
+    router.replace("/(onglets)/accueil");
   }
 
   return (
@@ -61,6 +94,7 @@ export function EcranInscription() {
             <Texte variante="titre1" accessibilityRole="header">
               Inscription
             </Texte>
+
             <Texte variante="secondaire" couleur="texteSecondaire">
               Rejoignez le réseau d’officines et d’urgence 24/7 de garde à
               Yaoundé et Douala.
@@ -164,16 +198,18 @@ export function EcranInscription() {
                   />
                 )}
               />
+
               <IndicateurForceMotDePasse force={force} />
             </View>
           </View>
 
           <View style={{ gap: espacements.m }}>
             <Bouton
-              libelle="Créer mon compte"
+              libelle={isLoading ? "Création du compte..." : "Créer mon compte"}
               iconeDroite="arrow-forward"
               onPress={soumettre}
             />
+
             <Texte
               variante="legende"
               couleur="texteSecondaire"
@@ -200,6 +236,7 @@ export function EcranInscription() {
             <Texte variante="legende" couleur="texteSecondaire">
               Déjà inscrit sur la plateforme ?
             </Texte>
+
             <Pressable
               accessibilityRole="link"
               hitSlop={espacements.s}
