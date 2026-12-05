@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BandeauUrgence, FondHalo, LogoApp } from "@/components/branding";
 import { Badge, Texte } from "@/components/ui";
+import { useAuthStore } from "@/store/auth";
 import { useTheme } from "@/theme";
 
 import { CarteFonctionnalite } from "../components/CarteFonctionnalite";
@@ -14,7 +15,12 @@ import { onboardingService } from "../services/onboardingService";
 export function EcranOnboarding() {
   const { couleurs, espacements } = useTheme();
   const router = useRouter();
+  const session = useAuthStore((state) => state.session);
   const fonctionnalites = onboardingService.listerFonctionnalites();
+
+  function passerIntroduction() {
+    router.replace(session ? "/(onglets)/accueil" : "/bienvenue");
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: couleurs.arrierePlan }}>
@@ -40,7 +46,7 @@ export function EcranOnboarding() {
               accessibilityRole="button"
               accessibilityLabel="Passer l'introduction"
               hitSlop={espacements.s}
-              onPress={() => router.replace("/bienvenue")}
+              onPress={passerIntroduction}
               style={{ minHeight: espacements.xxl, justifyContent: "center" }}
             >
               <Texte variante="secondaire" poids="semiGras" couleur="primaire">

@@ -8,8 +8,6 @@ import {
   type DonneesInscription,
 } from "../schemas/authSchemas";
 
-export type { RoleInscription } from "../schemas/authSchemas";
-
 /** Logique et validation React Hook Form + Zod du formulaire d'inscription. */
 export function useFormulaireInscription(
   onSucces: (donnees: DonneesInscription) => void,
@@ -21,7 +19,6 @@ export function useFormulaireInscription(
   } = useForm<DonneesInscription>({
     resolver: zodResolver(schemaInscription),
     defaultValues: {
-      role: "utilisateur",
       nom: "",
       telephone: "",
       motDePasse: "",

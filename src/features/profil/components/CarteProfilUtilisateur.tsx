@@ -2,11 +2,20 @@ import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 
 import { Badge, Texte } from "@/components/ui";
+import { useAuthStore } from "@/store/auth";
 import { useTheme } from "@/theme";
 
-/** Carte d'identité du praticien / utilisateur en haut de l'écran Profil. */
+const libellesRole = {
+  PATIENT: "Patient",
+  PHARMACIEN: "Pharmacien",
+  ADMIN: "Administrateur",
+} as const;
+
+/** Carte d'identité basée sur le profil chargé depuis Supabase. */
 export function CarteProfilUtilisateur() {
   const { couleurs, espacements, rayons } = useTheme();
+  const profil = useAuthStore((state) => state.profil);
+  const nomAffiche = [profil?.prenom, profil?.nom].filter(Boolean).join(" ");
 
   return (
     <View
@@ -60,12 +69,17 @@ export function CarteProfilUtilisateur() {
 
         <View style={{ flex: 1, gap: espacements.xs }}>
           <Texte variante="titre2" poids="gras" numberOfLines={1}>
-            Dr NGAHANE
+            {nomAffiche || "Compte utilisateur"}
           </Texte>
-          <Texte variante="legende" couleur="texteSecondaire">
-            +237 672 18 90 32
-          </Texte>
-          <Badge icone="shield-checkmark" libelle="Compte certifié" />
+          {profil?.telephone ? (
+            <Texte variante="legende" couleur="texteSecondaire">
+              +{profil.telephone}
+            </Texte>
+          ) : null}
+          <Badge
+            icone="person-circle-outline"
+            libelle={profil ? libellesRole[profil.type_utilisateur] : "Profil"}
+          />
         </View>
       </View>
 
@@ -92,15 +106,13 @@ export function CarteProfilUtilisateur() {
           <Ionicons name="medkit-outline" size={20} color={couleurs.primaire} />
           <View style={{ flex: 1 }}>
             <Texte variante="legende" couleur="texteSecondaire">
-              Rôle officiel
+              État du compte
             </Texte>
             <Texte variante="secondaire" poids="semiGras" numberOfLines={1}>
-              Praticien de Santé
+              {profil?.statut === "ACTIF" ? "Actif" : "Non actif"}
             </Texte>
           </View>
         </View>
-
-        <Badge icone="location-outline" libelle="Yaoundé, CM" />
       </View>
     </View>
   );

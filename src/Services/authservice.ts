@@ -58,7 +58,6 @@ export async function inscrireUtilisateur({
     nom: nomComplet,
     telephone: normaliserTelephone(telephone),
     motDePasse,
-    role: "utilisateur",
   });
 
   if (!data.user) {

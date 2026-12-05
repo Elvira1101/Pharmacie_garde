@@ -1,5 +1,5 @@
-import { EcranReservationMedicament } from "@/features/reservation";
+import { EcranPanier } from "@/features/catalogue/screens/EcranPanier";
 
 export default function RouteReservationMedicament() {
-  return <EcranReservationMedicament />;
+  return <EcranPanier />;
 }

@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Bouton, ChampSaisie, Texte } from "@/components/ui";
+import { useAuthStore } from "@/store/auth";
 import { useTheme } from "@/theme";
 import { formaterTelephone } from "@/utils/validation";
 
@@ -22,7 +23,6 @@ import { ConfirmationInscription } from "../components/ConfirmationInscription";
 import { EnteteInscription } from "../components/EnteteInscription";
 import { IndicateurForceMotDePasse } from "../components/IndicateurForceMotDePasse";
 import { PrefixeTelephone } from "../components/PrefixeTelephone";
-import { SelecteurRole } from "../components/SelecteurRole";
 import { useAuth } from "../hooks/useAuth";
 import { useFormulaireInscription } from "../hooks/useFormulaireInscription";
 import type { DonneesInscription } from "../schemas/authSchemas";
@@ -37,31 +37,36 @@ export function EcranInscription() {
 
   const [donneesConfirmees, setDonneesConfirmees] =
     useState<DonneesInscription | null>(null);
+  const [sessionInscriptionActive, setSessionInscriptionActive] =
+    useState(false);
+  const setInscriptionConfirmationEnCours = useAuthStore(
+    (state) => state.setInscriptionConfirmationEnCours,
+  );
 
   const { sInscrire, isLoading } = useAuth();
 
   const { control, force, soumettre } = useFormulaireInscription(
     async (donnees) => {
       Keyboard.dismiss();
+      setInscriptionConfirmationEnCours(true);
 
       try {
         const resultat = await sInscrire({
           nom: donnees.nom,
           telephone: donnees.telephone,
           motDePasse: donnees.motDePasse,
-          role: donnees.role,
         });
 
-        if (!resultat.session) {
-          Alert.alert(
-            "Confirmation nécessaire",
-            "Supabase n'a pas ouvert de session après l'inscription. Vérifiez la configuration de confirmation email : l'adresse utilisée par l'application est technique et n'est pas consultable.",
+        if (!resultat.user) {
+          throw new Error(
+            "Supabase n’a retourné aucun utilisateur après l’inscription.",
           );
-          return;
         }
 
+        setSessionInscriptionActive(Boolean(resultat.session));
         setDonneesConfirmees(donnees);
       } catch (error) {
+        setInscriptionConfirmationEnCours(false);
         Alert.alert(
           "Inscription impossible",
           error instanceof Error
@@ -74,7 +79,8 @@ export function EcranInscription() {
 
   function accederAccueil() {
     setDonneesConfirmees(null);
-    router.replace("/(onglets)/accueil");
+    setInscriptionConfirmationEnCours(false);
+    router.replace(sessionInscriptionActive ? "/" : "/connexion");
   }
 
   return (
@@ -101,13 +107,20 @@ export function EcranInscription() {
             </Texte>
           </View>
 
-          <Controller
-            control={control}
-            name="role"
-            render={({ field: { onChange, value } }) => (
-              <SelecteurRole valeur={value} onChange={onChange} />
-            )}
-          />
+          <View
+            style={{
+              padding: espacements.s + espacements.xs,
+              borderRadius: rayons.moyen,
+              borderWidth: 1,
+              borderColor: couleurs.bordure,
+              backgroundColor: couleurs.surface,
+            }}
+          >
+            <Texte variante="legende" couleur="texteSecondaire">
+              Un compte patient est créé par défaut. L’accès pharmacien est
+              accordé par un administrateur après vérification.
+            </Texte>
+          </View>
 
           <View
             style={{
@@ -256,6 +269,7 @@ export function EcranInscription() {
 
       <ConfirmationInscription
         donnees={donneesConfirmees}
+        sessionActive={sessionInscriptionActive}
         onContinuer={accederAccueil}
       />
     </SafeAreaView>

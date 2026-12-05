@@ -6,27 +6,36 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EnteteAppOfficine } from "@/components/branding";
 import { Texte } from "@/components/ui";
 import { useAuth } from "@/features/authentification/hooks/useAuth";
-import { useFavoris } from "@/features/pharmacies";
 import { useTheme } from "@/theme";
 
 import { BlocUrgencesProfil } from "../components/BlocUrgencesProfil";
 import { CarteProfilUtilisateur } from "../components/CarteProfilUtilisateur";
 import { LigneParametre } from "../components/LigneParametre";
+import { useQuery } from "@tanstack/react-query";
+import { listerFavoris } from "@/features/pharmacies/services/pharmaciesSupabaseService";
+import { useAuthStore } from "@/store/auth";
 
 /** Onglet 4 — Profil : compte certifié, activité, thème sombre en direct et urgences. */
 export function EcranProfil() {
   const { couleurs, espacements, rayons, estSombre, basculerTheme } =
     useTheme();
   const router = useRouter();
-  const { pharmaciesFavorites, nombreFavoris } = useFavoris();
+  const patientId = useAuthStore((state) => state.session?.user.id);
+  const favoris = useQuery({
+    queryKey: ["favoris", patientId],
+    queryFn: () => listerFavoris(patientId!),
+    enabled: Boolean(patientId),
+  });
   const { seDeconnecter, isLoading } = useAuth();
 
-  const resumeFavoris =
-    nombreFavoris === 0
-      ? "Aucune officine enregistrée"
-      : nombreFavoris === 1
-        ? pharmaciesFavorites[0].nom
-        : `${pharmaciesFavorites[0].nom} (+${nombreFavoris - 1})`;
+  const nombreFavoris = favoris.data?.length ?? 0;
+  const resumeFavoris = favoris.isLoading
+    ? "Chargement…"
+    : favoris.isError
+      ? "Indisponible"
+      : nombreFavoris === 0
+        ? "Aucune pharmacie enregistrée"
+        : `${nombreFavoris} pharmacie(s) enregistrée(s)`;
 
   async function quitterCompte() {
     try {
@@ -59,7 +68,7 @@ export function EcranProfil() {
         {/* Identité du compte */}
         <CarteProfilUtilisateur />
 
-        {/* Section Activité Officine */}
+        {/* Activité du compte patient */}
         <View style={{ gap: espacements.s }}>
           <Texte
             variante="legende"
@@ -67,16 +76,16 @@ export function EcranProfil() {
             couleur="texteSecondaire"
             style={{ letterSpacing: 0.5, paddingHorizontal: espacements.xs }}
           >
-            ACTIVITÉ OFFICINE
+            ACTIVITÉ
           </Texte>
 
           <LigneParametre
             icone="bag-handle-outline"
             titre="Mes réservations"
-            sousTitre="2 commandes en cours"
+            sousTitre="Consulter vos réservations"
             sousTitrePrimaire
             accent
-            onPress={() => router.push("/reservation")}
+            onPress={() => router.push("/mes-reservations")}
           />
 
           <LigneParametre

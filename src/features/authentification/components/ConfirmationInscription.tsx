@@ -8,12 +8,14 @@ import type { DonneesInscription } from "../schemas/authSchemas";
 
 export type ConfirmationInscriptionProps = {
   donnees: DonneesInscription | null;
+  sessionActive: boolean;
   onContinuer: () => void;
 };
 
 /** Fenêtre de confirmation ergonomique affichée dès la création du compte. */
 export function ConfirmationInscription({
   donnees,
+  sessionActive,
   onContinuer,
 }: ConfirmationInscriptionProps) {
   const { couleurs, espacements, rayons } = useTheme();
@@ -80,7 +82,14 @@ export function ConfirmationInscription({
             </View>
           </View>
 
-          <Badge icone="shield-checkmark" libelle="Compte créé avec succès" />
+          <Badge
+            icone={sessionActive ? "shield-checkmark" : "time-outline"}
+            libelle={
+              sessionActive
+                ? "Compte créé avec succès"
+                : "Compte créé · confirmation requise"
+            }
+          />
 
           {/* Message d'accueil personnalisé */}
           <View style={{ gap: espacements.xs, alignItems: "center" }}>
@@ -98,9 +107,20 @@ export function ConfirmationInscription({
               couleur="texteSecondaire"
               style={{ textAlign: "center" }}
             >
-              Le rôle d’accès est attribué par le serveur. Les rôles Pharmacien
-              et Admin ne peuvent pas être activés depuis l’inscription.
+              Vous pouvez dès à présent accéder à nos diverses pharmacies
             </Texte>
+            {!sessionActive && (
+              <Texte
+                variante="legende"
+                couleur="avertissementTexte"
+                style={{ textAlign: "center" }}
+              >
+                Supabase a créé le compte, mais n’a pas ouvert de session.
+                L’adresse email technique de ce compte ne peut pas recevoir de
+                confirmation. La configuration d’authentification doit être
+                ajustée avant de pouvoir se connecter.
+              </Texte>
+            )}
           </View>
 
           {/* Récapitulatif du compte créé */}
@@ -167,11 +187,17 @@ export function ConfirmationInscription({
                     width: 7,
                     height: 7,
                     borderRadius: rayons.complet,
-                    backgroundColor: couleurs.succes,
+                    backgroundColor: sessionActive
+                      ? couleurs.succes
+                      : couleurs.avertissement,
                   }}
                 />
-                <Texte variante="legende" poids="semiGras" couleur="primaire">
-                  Connectée
+                <Texte
+                  variante="legende"
+                  poids="semiGras"
+                  couleur={sessionActive ? "primaire" : "avertissementTexte"}
+                >
+                  {sessionActive ? "Connectée" : "En attente"}
                 </Texte>
               </View>
             </View>
@@ -180,8 +206,12 @@ export function ConfirmationInscription({
           {/* Bouton principal */}
           <View style={{ width: "100%", paddingTop: espacements.xs }}>
             <Bouton
-              libelle="Accéder aux pharmacies"
-              iconeDroite="arrow-forward"
+              libelle={
+                sessionActive
+                  ? "Accéder aux pharmacies"
+                  : "Retour à la connexion"
+              }
+              iconeDroite={sessionActive ? "arrow-forward" : "log-in-outline"}
               onPress={onContinuer}
             />
           </View>

@@ -7,7 +7,6 @@ export interface IdentifiantInscription {
   telephone: string;
   motDePasse: string;
   nom: string;
-  role: string;
 }
 
 export interface ResultatAuthentification {

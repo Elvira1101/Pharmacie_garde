@@ -10,15 +10,8 @@ export {
   type IndicateurForceMotDePasseProps,
 } from "./components/IndicateurForceMotDePasse";
 export { PrefixeTelephone } from "./components/PrefixeTelephone";
-export {
-  SelecteurRole,
-  type SelecteurRoleProps,
-} from "./components/SelecteurRole";
 export { useFormulaireConnexion } from "./hooks/useFormulaireConnexion";
-export {
-  useFormulaireInscription,
-  type RoleInscription,
-} from "./hooks/useFormulaireInscription";
+export { useFormulaireInscription } from "./hooks/useFormulaireInscription";
 export {
   schemaConnexion,
   schemaInscription,

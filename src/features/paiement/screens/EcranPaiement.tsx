@@ -1,25 +1,29 @@
 import { Ionicons } from "@expo/vector-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Controller, useForm } from "react-hook-form";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EnteteAppOfficine } from "@/components/branding";
-import { Bouton, Texte } from "@/components/ui";
+import { Bouton, ChampSaisie, Texte } from "@/components/ui";
+import { PrefixeTelephone } from "@/features/authentification";
 import { pharmaciesService } from "@/features/pharmacies";
 import { useTheme } from "@/theme";
+import { formaterTelephone } from "@/utils/validation";
 
-import { BanniereSimulation } from "../components/BanniereSimulation";
+import { BannierePaiementIndisponible } from "../components/BannierePaiementIndisponible";
 import { RecapitulatifPaiement } from "../components/RecapitulatifPaiement";
 import { SelecteurPaiementMobile } from "../components/SelecteurPaiementMobile";
+import { schemaPayeur, type DonneesPayeur } from "../schemas/paiementSchema";
 import {
   MEDICAMENT_PAR_DEFAUT,
-  MONTANT_RESERVATION_FCFA,
   QUANTITE_PAR_DEFAUT,
   type CodeOperateur,
 } from "../data/operateurs";
 
-/** Écran 7 — Paiement simulé de la réservation (MTN MoMo / Orange Money). */
+/** Écran 7 — Paiement en attente de l'intégration d'un prestataire. */
 export function EcranPaiement() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
@@ -30,6 +34,11 @@ export function EcranPaiement() {
   }>();
 
   const [operateur, setOperateur] = useState<CodeOperateur>("mtn");
+  const { control } = useForm<DonneesPayeur>({
+    resolver: zodResolver(schemaPayeur),
+    mode: "onBlur",
+    defaultValues: { nom: "", telephone: "" },
+  });
 
   const pharmacie = pharmaciesService.obtenirPharmacieParId(id);
   const nomMedicament =
@@ -45,18 +54,6 @@ export function EcranPaiement() {
     } else {
       router.dismissTo("/accueil");
     }
-  }
-
-  function validerPaiement() {
-    router.push({
-      pathname: "/paiement-confirme",
-      params: {
-        id: pharmacie.id,
-        medicament: nomMedicament,
-        quantite: quantiteAffichee,
-        operateur,
-      },
-    });
   }
 
   return (
@@ -110,8 +107,60 @@ export function EcranPaiement() {
           </Texte>
         </View>
 
-        {/* Bannière Mode démonstration / Simulation */}
-        <BanniereSimulation />
+        <BannierePaiementIndisponible />
+
+        <View style={{ gap: espacements.m }}>
+          <View style={{ gap: espacements.xs }}>
+            <Texte variante="titre2" poids="gras">
+              Coordonnées du payeur
+            </Texte>
+            <Texte variante="legende" couleur="texteSecondaire">
+              Saisissez le nom et le numéro de la personne qui effectuera le
+              paiement. Ces coordonnées ne sont pas envoyées tant que le
+              paiement reste indisponible.
+            </Texte>
+          </View>
+
+          <Controller
+            control={control}
+            name="nom"
+            render={({ field: { onBlur, onChange, value }, fieldState }) => (
+              <ChampSaisie
+                etiquette="Nom complet du payeur"
+                placeholder="Ex. Marie Ngo"
+                autoComplete="name"
+                textContentType="name"
+                autoCapitalize="words"
+                value={value}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                erreur={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="telephone"
+            render={({ field: { onBlur, onChange, value }, fieldState }) => (
+              <ChampSaisie
+                etiquette="Téléphone du payeur"
+                indice="Orange / MTN / Camtel"
+                prefixe={<PrefixeTelephone />}
+                iconeGauche="call-outline"
+                placeholder="6XX XX XX XX"
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                maxLength={12}
+                value={value}
+                onBlur={onBlur}
+                onChangeText={(texte) => onChange(formaterTelephone(texte))}
+                erreur={fieldState.error?.message}
+              />
+            )}
+          />
+        </View>
 
         {/* Carte récapitulatif */}
         <RecapitulatifPaiement
@@ -123,7 +172,7 @@ export function EcranPaiement() {
         {/* Sélecteur MTN MoMo / Orange Money */}
         <SelecteurPaiementMobile valeur={operateur} onChange={setOperateur} />
 
-        {/* Encart information USSD */}
+        {/* Aucun appel au prestataire n'est effectué */}
         <View
           style={{
             flexDirection: "row",
@@ -146,17 +195,17 @@ export function EcranPaiement() {
             couleur="texteSecondaire"
             style={{ flex: 1 }}
           >
-            Une invite USSD sera instantanément envoyée sur votre téléphone pour
-            valider le code PIN.
+            Le choix du prestataire est informatif. Aucune invite USSD ni
+            demande de paiement ne sera envoyée.
           </Texte>
         </View>
 
         {/* Bouton principal + mention de certification */}
         <View style={{ gap: espacements.s + 2 }}>
           <Bouton
-            libelle={`Payer ${MONTANT_RESERVATION_FCFA} FCFA`}
-            icone="lock-closed"
-            onPress={validerPaiement}
+            libelle="Paiement indisponible"
+            icone="time-outline"
+            desactive
           />
 
           <View
@@ -168,7 +217,7 @@ export function EcranPaiement() {
             }}
           >
             <Ionicons
-              name="shield-checkmark-outline"
+              name="information-circle-outline"
               size={14}
               color={couleurs.texteSecondaire}
             />
@@ -177,9 +226,17 @@ export function EcranPaiement() {
               couleur="texteSecondaire"
               style={{ textAlign: "center" }}
             >
-              {"Paiement certifié par le Conseil de l’Ordre des Pharmaciens"}
+              Le montant et le statut devront être vérifiés côté serveur.
             </Texte>
           </View>
+          <Texte
+            variante="legende"
+            couleur="texteSecondaire"
+            style={{ textAlign: "center" }}
+          >
+            Un reçu ne pourra être émis qu’après validation du paiement par le
+            prestataire côté serveur.
+          </Texte>
         </View>
       </ScrollView>
     </SafeAreaView>

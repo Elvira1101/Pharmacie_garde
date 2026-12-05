@@ -6,7 +6,6 @@ export type OperateurMobile = {
   sousTitre: string;
 };
 
-export const MONTANT_RESERVATION_FCFA = "1 500";
 export const MEDICAMENT_PAR_DEFAUT = "Paracétamol 500 mg";
 export const QUANTITE_PAR_DEFAUT = "1 boîte";
 

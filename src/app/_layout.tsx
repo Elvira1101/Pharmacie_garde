@@ -3,17 +3,43 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { FavorisProvider } from "@/features/pharmacies";
 import { useAuthInitializer } from "@/hooks/userAuthInitializer";
+import { useProfileInitializer } from "@/hooks/useProfileInitializer";
 import { useAuthStore } from "@/store/auth";
 import { ThemeProvider, policesACharger, useTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
 function NavigateurRacine() {
   const { couleurs, estSombre } = useTheme();
   const session = useAuthStore((state) => state.session);
+  const profil = useAuthStore((state) => state.profil);
+  const profilLoading = useAuthStore((state) => state.profilLoading);
+  const inscriptionConfirmationEnCours = useAuthStore(
+    (state) => state.inscriptionConfirmationEnCours,
+  );
+
+  useProfileInitializer();
+
+  const patientActif =
+    profil?.type_utilisateur === "PATIENT" && profil.statut === "ACTIF";
+  const pharmacienActif =
+    profil?.type_utilisateur === "PHARMACIEN" && profil.statut === "ACTIF";
+  const adminActif =
+    profil?.type_utilisateur === "ADMIN" && profil.statut === "ACTIF";
 
   return (
     <>
@@ -34,12 +60,17 @@ function NavigateurRacine() {
         <Stack.Protected guard={!session}>
           <Stack.Screen name="bienvenue" />
           <Stack.Screen name="connexion" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={!session || inscriptionConfirmationEnCours}>
           <Stack.Screen name="inscription" />
         </Stack.Protected>
 
         {/* Routes accessibles après connexion */}
-        <Stack.Protected guard={!!session}>
+        <Stack.Protected guard={!!session && patientActif}>
           <Stack.Screen name="(onglets)" />
+          <Stack.Screen name="catalogue" />
+          <Stack.Screen name="mes-reservations" />
 
           <Stack.Screen
             name="reservation"
@@ -49,7 +80,7 @@ function NavigateurRacine() {
             }}
           />
 
-          <Stack.Screen name="paiement" />
+          <Stack.Screen name="paiement" options={{ presentation: "card" }} />
 
           <Stack.Screen
             name="paiement-confirme"
@@ -58,6 +89,26 @@ function NavigateurRacine() {
               animation: "slide_from_bottom",
             }}
           />
+        </Stack.Protected>
+
+        <Stack.Protected guard={!!session && pharmacienActif}>
+          <Stack.Screen name="pharmacien" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={!!session && adminActif}>
+          <Stack.Screen name="admin" />
+        </Stack.Protected>
+
+        <Stack.Protected
+          guard={
+            !!session &&
+            !profilLoading &&
+            !patientActif &&
+            !pharmacienActif &&
+            !adminActif
+          }
+        >
+          <Stack.Screen name="acces-refuse" />
         </Stack.Protected>
       </Stack>
     </>
@@ -71,20 +122,24 @@ export default function LayoutRacine() {
   useAuthInitializer();
 
   const isAuthLoading = useAuthStore((state) => state.isLoading);
+  const session = useAuthStore((state) => state.session);
+  const profilLoading = useAuthStore((state) => state.profilLoading);
 
   useEffect(() => {
-    if (pret && !isAuthLoading) {
+    if (pret && !isAuthLoading && (!session || !profilLoading)) {
       SplashScreen.hideAsync();
     }
-  }, [pret, isAuthLoading]);
+  }, [pret, isAuthLoading, profilLoading, session]);
 
   if (!pret || isAuthLoading) return null;
 
   return (
-    <ThemeProvider>
-      <FavorisProvider>
-        <NavigateurRacine />
-      </FavorisProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <FavorisProvider>
+          <NavigateurRacine />
+        </FavorisProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

@@ -14,17 +14,26 @@ if (!supabaseUrl || !supabaseKey) {
 
 const stockageAuth = {
   getItem: (key: string) => {
-    if (Platform.OS === "web") return AsyncStorage.getItem(key);
+    if (Platform.OS === "web") {
+      if (typeof window === "undefined") return Promise.resolve(null);
+      return AsyncStorage.getItem(key);
+    }
     return SecureStore.getItemAsync(key);
   },
 
   setItem: (key: string, value: string) => {
-    if (Platform.OS === "web") return AsyncStorage.setItem(key, value);
+    if (Platform.OS === "web") {
+      if (typeof window === "undefined") return Promise.resolve();
+      return AsyncStorage.setItem(key, value);
+    }
     return SecureStore.setItemAsync(key, value);
   },
 
   removeItem: (key: string) => {
-    if (Platform.OS === "web") return AsyncStorage.removeItem(key);
+    if (Platform.OS === "web") {
+      if (typeof window === "undefined") return Promise.resolve();
+      return AsyncStorage.removeItem(key);
+    }
     return SecureStore.deleteItemAsync(key);
   },
 };

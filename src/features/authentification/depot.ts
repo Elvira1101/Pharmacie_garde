@@ -26,7 +26,7 @@ export async function inscrire({
   motDePasse,
 }: IdentifiantInscription) {
   const telephoneNormalise = normaliserTelephone(telephone);
-  const email = genererEmailTechnique(telephoneNormalise);
+  const email = `${telephoneNormalise}@auth.pharmacie-garde.app`;
 
   const { data, error } = await supabase.auth.signUp({
     email,

@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, View } from "react-native";
 
-import { LogoApp } from "@/components/branding";
 import { Texte } from "@/components/ui";
 import { useTheme } from "@/theme";
+
+import { LogoApp } from "./LogoApp";
 
 export type EnteteAppOfficineProps = {
   titre: string;

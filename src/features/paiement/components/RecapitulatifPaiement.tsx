@@ -4,15 +4,13 @@ import { View } from "react-native";
 import { Badge, Texte } from "@/components/ui";
 import { useTheme } from "@/theme";
 
-import { MONTANT_RESERVATION_FCFA } from "../data/operateurs";
-
 export type RecapitulatifPaiementProps = {
   nomPharmacie: string;
   medicament: string;
   quantite: string;
 };
 
-/** Carte récapitulative de la réservation avant paiement simulé. */
+/** Carte récapitulative de la réservation avant l'intégration du paiement. */
 export function RecapitulatifPaiement({
   nomPharmacie,
   medicament,
@@ -140,7 +138,7 @@ export function RecapitulatifPaiement({
             }}
           >
             <Texte variante="legende" poids="semiGras" couleur="primaire">
-              Frais inclus
+              À confirmer
             </Texte>
           </View>
         </View>
@@ -148,7 +146,7 @@ export function RecapitulatifPaiement({
 
       <View style={{ height: 1, backgroundColor: couleurs.bordure }} />
 
-      {/* Montant total */}
+      {/* Aucun montant client ne sert de source de vérité. */}
       <View
         style={{
           flexDirection: "row",
@@ -163,30 +161,21 @@ export function RecapitulatifPaiement({
             couleur="texteSecondaire"
             style={{ letterSpacing: 0.4 }}
           >
-            MONTANT TOTAL
+            MONTANT À CONFIRMER
           </Texte>
           <Texte variante="legende" couleur="texteSecondaire">
-            TVA comprise
+            Calcul serveur requis
           </Texte>
         </View>
 
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "baseline",
-            gap: espacements.xs,
-          }}
-        >
+        <View style={{ flexDirection: "row", alignItems: "baseline" }}>
           <Texte
             variante="titre1"
             poids="gras"
             couleur="primaire"
             style={{ fontSize: 28, lineHeight: 34 }}
           >
-            {MONTANT_RESERVATION_FCFA}
-          </Texte>
-          <Texte variante="corps" poids="semiGras" couleur="primaire">
-            FCFA
+            À confirmer
           </Texte>
         </View>
       </View>

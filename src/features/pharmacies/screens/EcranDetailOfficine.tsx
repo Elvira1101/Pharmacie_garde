@@ -164,12 +164,7 @@ export function EcranDetailOfficine() {
         <Bouton
           libelle="Réserver un médicament"
           icone="medkit-outline"
-          onPress={() =>
-            router.push({
-              pathname: "/reservation",
-              params: { id: pharmacie.id },
-            })
-          }
+          onPress={() => router.push("/catalogue")}
         />
       </ScrollView>
     </SafeAreaView>

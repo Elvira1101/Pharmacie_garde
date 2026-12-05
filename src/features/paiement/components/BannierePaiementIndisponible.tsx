@@ -4,8 +4,8 @@ import { View } from "react-native";
 import { Texte } from "@/components/ui";
 import { useTheme } from "@/theme";
 
-/** Bannière d'avertissement indiquant que le paiement est en mode simulation. */
-export function BanniereSimulation() {
+/** Indique que le paiement ne peut pas être lancé sans prestataire intégré. */
+export function BannierePaiementIndisponible() {
   const { couleurs, espacements, rayons } = useTheme();
 
   return (
@@ -33,7 +33,11 @@ export function BanniereSimulation() {
           justifyContent: "center",
         }}
       >
-        <Ionicons name="flask" size={17} color={couleurs.avertissementTexte} />
+        <Ionicons
+          name="alert-circle-outline"
+          size={17}
+          color={couleurs.avertissementTexte}
+        />
       </View>
 
       <View style={{ flex: 1, gap: espacements.xs }}>
@@ -51,7 +55,7 @@ export function BanniereSimulation() {
             couleur="avertissementTexte"
             style={{ letterSpacing: 0.4 }}
           >
-            MODE DÉMONSTRATION
+            PAIEMENT INDISPONIBLE
           </Texte>
 
           <View
@@ -68,13 +72,14 @@ export function BanniereSimulation() {
               couleur="avertissementTexte"
               style={{ fontSize: 10 }}
             >
-              SIMULATION
+              NON INTÉGRÉ
             </Texte>
           </View>
         </View>
 
         <Texte variante="legende" couleur="avertissementTexte">
-          Aucun débit réel ne sera effectué sur votre compte mobile.
+          Aucun prestataire n’est connecté. Aucun paiement ne sera lancé ni
+          confirmé depuis l’application.
         </Texte>
       </View>
     </View>

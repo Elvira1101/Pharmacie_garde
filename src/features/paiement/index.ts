@@ -1,4 +1,4 @@
-export { BanniereSimulation } from "./components/BanniereSimulation";
+export { BannierePaiementIndisponible } from "./components/BannierePaiementIndisponible";
 export {
   RecapitulatifPaiement,
   type RecapitulatifPaiementProps,
@@ -9,7 +9,6 @@ export {
 } from "./components/SelecteurPaiementMobile";
 export {
   MEDICAMENT_PAR_DEFAUT,
-  MONTANT_RESERVATION_FCFA,
   OPERATEURS_MOBILES,
   QUANTITE_PAR_DEFAUT,
   type CodeOperateur,

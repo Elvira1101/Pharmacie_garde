@@ -11,7 +11,7 @@ export type SelecteurPaiementMobileProps = {
   onChange: (code: CodeOperateur) => void;
 };
 
-/** Sélecteur radio entre MTN MoMo et Orange Money. */
+/** Aperçu des prestataires envisagés, sans initiation de paiement. */
 export function SelecteurPaiementMobile({
   valeur,
   onChange,
@@ -29,7 +29,7 @@ export function SelecteurPaiementMobile({
         }}
       >
         <Texte variante="corps" poids="gras">
-          Moyen de paiement mobile
+          Prestataires envisagés
         </Texte>
         <View
           style={{
@@ -39,12 +39,12 @@ export function SelecteurPaiementMobile({
           }}
         >
           <Ionicons
-            name="lock-closed-outline"
+            name="information-circle-outline"
             size={14}
             color={couleurs.primaire}
           />
           <Texte variante="legende" poids="semiGras" couleur="primaire">
-            Sécurisé 256-bit
+            Non intégrés
           </Texte>
         </View>
       </View>

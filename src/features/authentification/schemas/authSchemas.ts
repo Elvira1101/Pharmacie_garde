@@ -31,7 +31,6 @@ export const schemaConnexion = z.object({
 
 /** Schéma Zod du formulaire d'inscription. */
 export const schemaInscription = z.object({
-  role: z.enum(["utilisateur", "pharmacien"]),
   nom: z.string().trim().min(3, "Indiquez votre nom complet"),
   telephone: champTelephoneCameroun,
   motDePasse: champMotDePasse,
@@ -39,4 +38,3 @@ export const schemaInscription = z.object({
 
 export type DonneesConnexion = z.infer<typeof schemaConnexion>;
 export type DonneesInscription = z.infer<typeof schemaInscription>;
-export type RoleInscription = DonneesInscription["role"];

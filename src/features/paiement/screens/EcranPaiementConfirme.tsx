@@ -1,34 +1,14 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Bouton, Texte } from "@/components/ui";
-import { pharmaciesService } from "@/features/pharmacies";
 import { useTheme } from "@/theme";
 
-import {
-  MEDICAMENT_PAR_DEFAUT,
-  MONTANT_RESERVATION_FCFA,
-  QUANTITE_PAR_DEFAUT,
-} from "../data/operateurs";
-
-/** Écran 8 — Confirmation de fin de parcours : « Paiement simulé terminé ». */
+/** Écran de garde-fou : cette route ne confirme jamais un paiement. */
 export function EcranPaiementConfirme() {
   const { couleurs, espacements, rayons } = useTheme();
   const router = useRouter();
-  const { id, medicament, quantite } = useLocalSearchParams<{
-    id?: string;
-    medicament?: string;
-    quantite?: string;
-  }>();
-
-  const pharmacie = pharmaciesService.obtenirPharmacieParId(id);
-  const nomMedicament =
-    medicament && medicament.trim().length > 0
-      ? medicament
-      : MEDICAMENT_PAR_DEFAUT;
-  const quantiteAffichee =
-    quantite && quantite.trim().length > 0 ? quantite : QUANTITE_PAR_DEFAUT;
 
   return (
     <SafeAreaView
@@ -42,7 +22,7 @@ export function EcranPaiementConfirme() {
           gap: espacements.l,
         }}
       >
-        {/* Titre et message de confirmation */}
+        {/* Titre et message de statut */}
         <View style={{ gap: espacements.m }}>
           <Texte
             variante="titre1"
@@ -50,34 +30,29 @@ export function EcranPaiementConfirme() {
             accessibilityRole="header"
             style={{ fontSize: 28, lineHeight: 36 }}
           >
-            Paiement simulé terminé
+            Paiement non confirmé
           </Texte>
 
           <Texte variante="corps" couleur="texteSecondaire">
-            Votre parcours de réservation est terminé. Aucun paiement ni aucune
-            réservation réelle ne sont effectués.
+            Aucun prestataire n’est intégré à l’application. Cette page ne
+            confirme aucune transaction : ne considérez pas ce paiement comme
+            effectué.
           </Texte>
         </View>
 
         {/* Carte récapitulative teintée */}
         <View
           style={{
-            backgroundColor: couleurs.primaireConteneur,
+            backgroundColor: couleurs.surfaceSecondaire,
+            borderWidth: 1,
+            borderColor: couleurs.bordure,
             borderRadius: rayons.grand,
             padding: espacements.m + espacements.xs,
             gap: espacements.s,
           }}
         >
-          <Texte variante="corps" poids="gras">
-            {`${pharmacie.nom} (Bastos)`}
-          </Texte>
-
-          <Texte variante="secondaire" couleur="texteSecondaire">
-            {`${nomMedicament} · ${quantiteAffichee}`}
-          </Texte>
-
-          <Texte variante="corps" poids="gras" couleur="primaire">
-            {`${MONTANT_RESERVATION_FCFA} FCFA · montant simulé`}
+          <Texte variante="corps" poids="gras" couleur="texteSecondaire">
+            Aucun paiement n’a été validé côté serveur.
           </Texte>
         </View>
 

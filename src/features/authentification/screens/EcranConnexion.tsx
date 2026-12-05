@@ -34,7 +34,7 @@ export function EcranConnexion() {
     async (donnees: DonneesConnexion) => {
       try {
         await seConnecter(donnees);
-        router.replace("/(onglets)/accueil");
+        router.replace("/");
       } catch (error) {
         Alert.alert(
           "Connexion impossible",

@@ -109,19 +109,14 @@ export function EcranFavoris() {
             }}
           >
             <Ionicons
-              name="notifications-outline"
+              name="notifications-off-outline"
               size={18}
               color={couleurs.primaire}
             />
           </View>
           <Texte variante="legende" style={{ flex: 1 }}>
-            {"Recevez une "}
-            <Texte variante="legende" poids="gras">
-              alerte immédiate
-            </Texte>
-            {
-              " dès qu’une de vos officines habituelles passe en garde de nuit ou week-end."
-            }
+            Les alertes de garde ne sont pas encore activées. Aucune
+            notification n’est envoyée pour le moment.
           </Texte>
         </View>
 
