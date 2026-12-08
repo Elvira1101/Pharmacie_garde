@@ -19,7 +19,7 @@ export function EcranOnboarding() {
   const fonctionnalites = onboardingService.listerFonctionnalites();
 
   function passerIntroduction() {
-    router.replace(session ? "/(onglets)/accueil" : "/bienvenue");
+    router.replace(session ? "/" : "/bienvenue");
   }
 
   return (

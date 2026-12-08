@@ -20,10 +20,35 @@ import {
 import type { LignePanier } from "../store/panier";
 
 const SELECT_OFFRE =
+  "id, pharmacie_id, medicament_id, prix_unitaire, quantite, disponible, updated_at, medicament:medicaments!inner(id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, image_path, statut), pharmacie:pharmacies!inner(id, nom, description, adresse, ville, quartier, telephone, image_path, statut)";
+
+const SELECT_OFFRE_SANS_IMAGES =
   "id, pharmacie_id, medicament_id, prix_unitaire, quantite, disponible, updated_at, medicament:medicaments!inner(id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, statut), pharmacie:pharmacies!inner(id, nom, description, adresse, ville, quartier, telephone, statut)";
 
 const SELECT_RESERVATION =
   "id, numero_reservation, patient_id, pharmacie_id, date_reservation, date_retrait_prevue, statut, montant_total, commentaire";
+
+type ResultatRequete<T> = {
+  data: T | null;
+  error: { message: string; code?: string } | null;
+};
+
+async function avecFallbackImage<T>(
+  requeteAvecImage: () => PromiseLike<ResultatRequete<T>>,
+  requeteSansImage: () => PromiseLike<ResultatRequete<T>>,
+): Promise<ResultatRequete<T>> {
+  const resultat = await requeteAvecImage();
+  const erreurColonneAbsente =
+    resultat.error &&
+    /image_path/i.test(resultat.error.message) &&
+    (resultat.error.code === "42703" ||
+      resultat.error.code === "PGRST204" ||
+      /does not exist|could not find|schema cache/i.test(
+        resultat.error.message,
+      ));
+
+  return erreurColonneAbsente ? requeteSansImage() : resultat;
+}
 
 function verifierErreur(
   error: { message: string; code?: string } | null,
@@ -72,13 +97,24 @@ export async function listerCategories(): Promise<Categorie[]> {
 }
 
 export async function listerOffresCatalogue(): Promise<Offre[]> {
-  const { data, error } = await supabase
-    .from("stocks_pharmacies")
-    .select(SELECT_OFFRE)
-    .eq("disponible", true)
-    .gt("quantite", 0)
-    .eq("medicament.statut", "ACTIF")
-    .eq("pharmacie.statut", "ACTIVE");
+  const { data, error } = await avecFallbackImage(
+    () =>
+      supabase
+        .from("stocks_pharmacies")
+        .select(SELECT_OFFRE)
+        .eq("disponible", true)
+        .gt("quantite", 0)
+        .eq("medicament.statut", "ACTIF")
+        .eq("pharmacie.statut", "ACTIVE"),
+    () =>
+      supabase
+        .from("stocks_pharmacies")
+        .select(SELECT_OFFRE_SANS_IMAGES)
+        .eq("disponible", true)
+        .gt("quantite", 0)
+        .eq("medicament.statut", "ACTIF")
+        .eq("pharmacie.statut", "ACTIVE"),
+  );
 
   verifierErreur(error);
   return z.array(schemaOffre).parse(data ?? []);
@@ -87,24 +123,43 @@ export async function listerOffresCatalogue(): Promise<Offre[]> {
 export async function listerOffresGestion(
   pharmacieId?: string,
 ): Promise<Offre[]> {
-  let requete = supabase.from("stocks_pharmacies").select(SELECT_OFFRE);
-  if (pharmacieId) requete = requete.eq("pharmacie_id", pharmacieId);
-
-  const { data, error } = await requete
-    .order("updated_at", {
-      ascending: false,
-    })
-    .limit(300);
+  const { data, error } = await avecFallbackImage(
+    () => {
+      let requete = supabase.from("stocks_pharmacies").select(SELECT_OFFRE);
+      if (pharmacieId) requete = requete.eq("pharmacie_id", pharmacieId);
+      return requete.order("updated_at", { ascending: false }).limit(300);
+    },
+    () => {
+      let requete = supabase
+        .from("stocks_pharmacies")
+        .select(SELECT_OFFRE_SANS_IMAGES);
+      if (pharmacieId) requete = requete.eq("pharmacie_id", pharmacieId);
+      return requete.order("updated_at", { ascending: false }).limit(300);
+    },
+  );
   verifierErreur(error);
   return z.array(schemaOffre).parse(data ?? []);
 }
 
 export async function listerPharmaciesAdmin(): Promise<Pharmacie[]> {
-  const { data, error } = await supabase
-    .from("pharmacies")
-    .select("id, nom, description, adresse, ville, quartier, telephone, statut")
-    .order("nom")
-    .limit(200);
+  const { data, error } = await avecFallbackImage(
+    () =>
+      supabase
+        .from("pharmacies")
+        .select(
+          "id, nom, description, adresse, ville, quartier, telephone, image_path, statut",
+        )
+        .order("nom")
+        .limit(200),
+    () =>
+      supabase
+        .from("pharmacies")
+        .select(
+          "id, nom, description, adresse, ville, quartier, telephone, statut",
+        )
+        .order("nom")
+        .limit(200),
+  );
 
   verifierErreur(error);
   return z.array(schemaPharmacie).parse(data ?? []);
@@ -122,27 +177,50 @@ export async function listerProfilsAdmin(): Promise<Profil[]> {
 }
 
 export async function listerMedicamentsAdmin() {
-  const { data, error } = await supabase
-    .from("medicaments")
-    .select(
-      "id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, statut",
-    )
-    .order("nom")
-    .limit(300);
+  const { data, error } = await avecFallbackImage(
+    () =>
+      supabase
+        .from("medicaments")
+        .select(
+          "id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, image_path, statut",
+        )
+        .order("nom")
+        .limit(300),
+    () =>
+      supabase
+        .from("medicaments")
+        .select(
+          "id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, statut",
+        )
+        .order("nom")
+        .limit(300),
+  );
 
   verifierErreur(error);
   return z.array(schemaMedicament).parse(data ?? []);
 }
 
 export async function listerCatalogueCentral() {
-  const { data, error } = await supabase
-    .from("medicaments")
-    .select(
-      "id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, statut",
-    )
-    .eq("statut", "ACTIF")
-    .order("nom")
-    .limit(300);
+  const { data, error } = await avecFallbackImage(
+    () =>
+      supabase
+        .from("medicaments")
+        .select(
+          "id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, image_path, statut",
+        )
+        .eq("statut", "ACTIF")
+        .order("nom")
+        .limit(300),
+    () =>
+      supabase
+        .from("medicaments")
+        .select(
+          "id, categorie_id, nom, description, principe_actif, dosage, forme, ordonnance_requise, statut",
+        )
+        .eq("statut", "ACTIF")
+        .order("nom")
+        .limit(300),
+  );
 
   verifierErreur(error);
   return z.array(schemaMedicament).parse(data ?? []);
@@ -250,18 +328,43 @@ export async function creerReservation(
   lignes: LignePanier[],
   cleIdempotence: string,
 ): Promise<string> {
-  const { data, error } = await supabase
-    .from("stocks_pharmacies")
-    .select(SELECT_OFFRE)
-    .in(
-      "id",
-      lignes.map((ligne) => ligne.stockId),
-    )
-    .eq("pharmacie_id", pharmacieId)
-    .eq("disponible", true)
-    .gt("quantite", 0)
-    .eq("medicament.statut", "ACTIF")
-    .eq("pharmacie.statut", "ACTIVE");
+  if (
+    lignes.length === 0 ||
+    lignes.some((ligne) => ligne.pharmacieId !== pharmacieId)
+  ) {
+    throw new Error(
+      "Une réservation doit contenir des offres d'une seule pharmacie.",
+    );
+  }
+
+  const { data, error } = await avecFallbackImage(
+    () =>
+      supabase
+        .from("stocks_pharmacies")
+        .select(SELECT_OFFRE)
+        .in(
+          "id",
+          lignes.map((ligne) => ligne.offreId),
+        )
+        .eq("pharmacie_id", pharmacieId)
+        .eq("disponible", true)
+        .gt("quantite", 0)
+        .eq("medicament.statut", "ACTIF")
+        .eq("pharmacie.statut", "ACTIVE"),
+    () =>
+      supabase
+        .from("stocks_pharmacies")
+        .select(SELECT_OFFRE_SANS_IMAGES)
+        .in(
+          "id",
+          lignes.map((ligne) => ligne.offreId),
+        )
+        .eq("pharmacie_id", pharmacieId)
+        .eq("disponible", true)
+        .gt("quantite", 0)
+        .eq("medicament.statut", "ACTIF")
+        .eq("pharmacie.statut", "ACTIVE"),
+  );
 
   verifierErreur(error);
   const offresActuelles = z.array(schemaOffre).parse(data ?? []);
@@ -274,7 +377,7 @@ export async function creerReservation(
   }
 
   for (const ligne of lignes) {
-    const offre = parId.get(ligne.stockId);
+    const offre = parId.get(ligne.offreId);
     if (
       !offre ||
       offre.quantite < ligne.quantite ||
@@ -291,7 +394,7 @@ export async function creerReservation(
     {
       p_pharmacie_id: pharmacieId,
       p_lignes: lignes.map((ligne) => ({
-        stock_id: ligne.stockId,
+        stock_id: ligne.offreId,
         quantite: ligne.quantite,
         prix_unitaire_attendu: ligne.prixUnitaire,
       })),

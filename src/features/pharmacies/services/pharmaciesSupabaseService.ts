@@ -12,7 +12,9 @@ const schemaFavori = z.object({
 export async function listerPharmaciesActives(): Promise<Pharmacie[]> {
   const { data, error } = await supabase
     .from("pharmacies")
-    .select("id, nom, description, adresse, ville, quartier, telephone, statut")
+    .select(
+      "id, nom, description, adresse, ville, quartier, telephone, image_path, statut",
+    )
     .eq("statut", "ACTIVE")
     .order("nom");
 
@@ -25,7 +27,9 @@ export async function obtenirPharmacieActive(
 ): Promise<Pharmacie> {
   const { data, error } = await supabase
     .from("pharmacies")
-    .select("id, nom, description, adresse, ville, quartier, telephone, statut")
+    .select(
+      "id, nom, description, adresse, ville, quartier, telephone, image_path, statut",
+    )
     .eq("id", pharmacieId)
     .eq("statut", "ACTIVE")
     .maybeSingle();
@@ -39,7 +43,7 @@ export async function listerFavoris(patientId: string): Promise<string[]> {
   const { data, error } = await supabase
     .from("favoris")
     .select(
-      "pharmacie_id, pharmacie:pharmacies!inner(id, nom, description, adresse, ville, quartier, telephone, statut)",
+      "pharmacie_id, pharmacie:pharmacies!inner(id, nom, description, adresse, ville, quartier, telephone, image_path, statut)",
     )
     .eq("patient_id", patientId);
 
@@ -56,7 +60,7 @@ export async function listerPharmaciesFavorites(
   const { data, error } = await supabase
     .from("favoris")
     .select(
-      "pharmacie_id, pharmacie:pharmacies!inner(id, nom, description, adresse, ville, quartier, telephone, statut)",
+      "pharmacie_id, pharmacie:pharmacies!inner(id, nom, description, adresse, ville, quartier, telephone, image_path, statut)",
     )
     .eq("patient_id", patientId);
 

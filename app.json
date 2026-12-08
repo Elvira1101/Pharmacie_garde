@@ -35,7 +35,13 @@
       ],
       "expo-font",
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

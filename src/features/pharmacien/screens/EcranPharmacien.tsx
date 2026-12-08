@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -263,6 +264,7 @@ function CarteReservation({
 
 export function EcranPharmacien() {
   const { couleurs, espacements, rayons } = useTheme();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { seDeconnecter, isLoading: deconnexionEnCours } = useAuth();
   const [pharmacieId, setPharmacieId] = useState<string | null>(null);
@@ -423,7 +425,7 @@ export function EcranPharmacien() {
           alignItems: "center",
         }}
       >
-        <View>
+        <View style={{ flex: 1 }}>
           <Texte variante="titre1" poids="gras">
             Espace pharmacien
           </Texte>
@@ -432,6 +434,18 @@ export function EcranPharmacien() {
             apparaissent ici automatiquement.
           </Texte>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ouvrir mon profil pharmacien"
+          onPress={() => router.push("/profil-pharmacien")}
+          hitSlop={8}
+        >
+          <Ionicons
+            name="person-circle-outline"
+            size={24}
+            color={couleurs.primaire}
+          />
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Se déconnecter"

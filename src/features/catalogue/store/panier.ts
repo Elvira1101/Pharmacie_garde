@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { Offre } from "../modeles";
 
 export type LignePanier = {
-  stockId: string;
+  offreId: string;
   pharmacieId: string;
   pharmacieNom: string;
   medicamentId: string;
@@ -20,8 +20,8 @@ type PanierState = {
   lignes: Record<string, LignePanier>;
   pharmacieId: string | null;
   ajouter: (offre: Offre) => string | null;
-  modifierQuantite: (stockId: string, quantite: number) => string | null;
-  retirer: (stockId: string) => void;
+  modifierQuantite: (offreId: string, quantite: number) => string | null;
+  retirer: (offreId: string) => void;
   vider: () => void;
   synchroniserOffres: (offres: Offre[]) => void;
 };
@@ -39,7 +39,18 @@ export const usePanierStore = create<PanierState>((set) => ({
 
     set((state) => {
       if (state.pharmacieId && state.pharmacieId !== offre.pharmacie_id) {
-        erreur = "Un panier ne peut contenir que des offres d'une pharmacie.";
+        erreur =
+          "Votre panier contient déjà des médicaments provenant d'une autre pharmacie. Vous devez finaliser ou vider votre panier avant de commander dans cette pharmacie.";
+        return state;
+      }
+
+      if (
+        !offre.disponible ||
+        offre.quantite <= 0 ||
+        offre.medicament.statut !== "ACTIF" ||
+        offre.pharmacie.statut !== "ACTIVE"
+      ) {
+        erreur = "Cette offre n'est plus disponible dans cette pharmacie.";
         return state;
       }
 
@@ -51,7 +62,7 @@ export const usePanierStore = create<PanierState>((set) => ({
       }
 
       const ligne: LignePanier = {
-        stockId: offre.id,
+        offreId: offre.id,
         pharmacieId: offre.pharmacie_id,
         pharmacieNom: offre.pharmacie.nom,
         medicamentId: offre.medicament_id,
@@ -73,11 +84,11 @@ export const usePanierStore = create<PanierState>((set) => ({
     return erreur;
   },
 
-  modifierQuantite: (stockId, quantite) => {
+  modifierQuantite: (offreId, quantite) => {
     let erreur: string | null = null;
 
     set((state) => {
-      const ligne = state.lignes[stockId];
+      const ligne = state.lignes[offreId];
       if (!ligne) return state;
 
       if (!Number.isSafeInteger(quantite) || quantite < 1) {
@@ -92,7 +103,7 @@ export const usePanierStore = create<PanierState>((set) => ({
       return {
         lignes: {
           ...state.lignes,
-          [stockId]: { ...ligne, quantite },
+          [offreId]: { ...ligne, quantite },
         },
       };
     });
@@ -100,10 +111,10 @@ export const usePanierStore = create<PanierState>((set) => ({
     return erreur;
   },
 
-  retirer: (stockId) =>
+  retirer: (offreId) =>
     set((state) => {
       const lignes = { ...state.lignes };
-      delete lignes[stockId];
+      delete lignes[offreId];
       return {
         lignes,
         pharmacieId: Object.keys(lignes).length ? state.pharmacieId : null,
@@ -119,6 +130,14 @@ export const usePanierStore = create<PanierState>((set) => ({
       for (const offre of offres) {
         const ligne = state.lignes[offre.id];
         if (!ligne) continue;
+        if (
+          !offre.disponible ||
+          offre.quantite <= 0 ||
+          offre.medicament.statut !== "ACTIF" ||
+          offre.pharmacie.statut !== "ACTIVE"
+        ) {
+          continue;
+        }
 
         lignes[offre.id] = {
           ...ligne,

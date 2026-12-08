@@ -595,11 +595,12 @@ BEGIN
     v_sous_total := v_prix * v_ligne.quantite;
     v_montant_total := v_montant_total + v_sous_total;
 
+    -- sous_total est genere par PostgreSQL a partir du prix et de la quantite.
     INSERT INTO public.details_reservations (
-      reservation_id, stock_id, quantite, prix_unitaire, sous_total
+      reservation_id, stock_id, quantite, prix_unitaire
     )
     VALUES (
-      v_reservation_id, v_ligne.stock_id, v_ligne.quantite, v_prix, v_sous_total
+      v_reservation_id, v_ligne.stock_id, v_ligne.quantite, v_prix
     );
   END LOOP;
 

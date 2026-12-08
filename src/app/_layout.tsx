@@ -6,6 +6,9 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { FavorisProvider } from "@/features/pharmacies";
+import { BandeauEtatReseau } from "@/features/hors-ligne/components/BandeauEtatReseau";
+import { CacheRequetesProvider } from "@/features/hors-ligne/components/CacheRequetesProvider";
+import { useMoniteurReseau } from "@/features/hors-ligne/hooks/useMoniteurReseau";
 import { useAuthInitializer } from "@/hooks/userAuthInitializer";
 import { useProfileInitializer } from "@/hooks/useProfileInitializer";
 import { useAuthStore } from "@/store/auth";
@@ -23,6 +26,11 @@ const queryClient = new QueryClient({
   },
 });
 
+function InitialiseurProfil({ children }: { children: React.ReactNode }) {
+  useProfileInitializer();
+  return children;
+}
+
 function NavigateurRacine() {
   const { couleurs, estSombre } = useTheme();
   const session = useAuthStore((state) => state.session);
@@ -32,7 +40,7 @@ function NavigateurRacine() {
     (state) => state.inscriptionConfirmationEnCours,
   );
 
-  useProfileInitializer();
+  useMoniteurReseau();
 
   const patientActif =
     profil?.type_utilisateur === "PATIENT" && profil.statut === "ACTIF";
@@ -93,6 +101,7 @@ function NavigateurRacine() {
 
         <Stack.Protected guard={!!session && pharmacienActif}>
           <Stack.Screen name="pharmacien" />
+          <Stack.Screen name="profil-pharmacien" />
         </Stack.Protected>
 
         <Stack.Protected guard={!!session && adminActif}>
@@ -111,6 +120,7 @@ function NavigateurRacine() {
           <Stack.Screen name="acces-refuse" />
         </Stack.Protected>
       </Stack>
+      <BandeauEtatReseau />
     </>
   );
 }
@@ -136,9 +146,13 @@ export default function LayoutRacine() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <FavorisProvider>
-          <NavigateurRacine />
-        </FavorisProvider>
+        <InitialiseurProfil>
+          <CacheRequetesProvider>
+            <FavorisProvider>
+              <NavigateurRacine />
+            </FavorisProvider>
+          </CacheRequetesProvider>
+        </InitialiseurProfil>
       </ThemeProvider>
     </QueryClientProvider>
   );

@@ -33,16 +33,13 @@ export type PharmacieGarde = {
   horairesNuit: string;
   horairesWeekend: string;
   itineraireRue: string;
-  photoUrl: string;
+  imagePath?: string | null;
   /** Coordonnées relatives sur la carte stylisée de Bastos. */
   position: {
     top: DimensionValue;
     left: DimensionValue;
   };
 };
-
-const PHOTO_DEVANTURE_SOLEIL =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuBbLqzdyKIybslDAeyEn0oVElg0OZ783Th6yWuz3RjPa0337S4_5zH2Uaaf4vkQtkIZCM_xaOBHWR1IVap2vrZNPQnzpcVPFXLN3cLFuFxIbhtA9GdGnfQhqBFo7qWPYABJSFMAl92LldMqLKtgL_FfgL4OxWOQ74V70c0m899LRrZ_IKM1YaWf2j4lZgvFuf1R6DZWl5o_yNVddanmSz8-njEcD8maXyOWDbUH6Ms";
 
 /** Officines de garde géolocalisées autour du quartier Bastos (Yaoundé). */
 export const PHARMACIES_BASTOS: PharmacieGarde[] = [
@@ -75,7 +72,6 @@ export const PHARMACIES_BASTOS: PharmacieGarde[] = [
     horairesNuit: "Garde de nuit 20h00 - 08h00",
     horairesWeekend: "Samedi & Dimanche 24h/24 continu",
     itineraireRue: "Itinéraire via Rue 1.750",
-    photoUrl: PHOTO_DEVANTURE_SOLEIL,
     position: { top: "30%", left: "61%" },
   },
   {
@@ -106,7 +102,6 @@ export const PHARMACIES_BASTOS: PharmacieGarde[] = [
     horairesNuit: "Ouverte 24h/24 et 7j/7",
     horairesWeekend: "Samedi & Dimanche 24h/24 continu",
     itineraireRue: "Itinéraire via Av. Rosa Parks",
-    photoUrl: PHOTO_DEVANTURE_SOLEIL,
     position: { top: "28%", left: "14%" },
   },
   {
@@ -137,7 +132,6 @@ export const PHARMACIES_BASTOS: PharmacieGarde[] = [
     horairesNuit: "Garde de nuit 20h00 - 08h00",
     horairesWeekend: "Samedi & Dimanche 24h/24 continu",
     itineraireRue: "Itinéraire via Rond-Point Bastos",
-    photoUrl: PHOTO_DEVANTURE_SOLEIL,
     position: { top: "22%", left: "84%" },
   },
   {
@@ -168,7 +162,6 @@ export const PHARMACIES_BASTOS: PharmacieGarde[] = [
     horairesNuit: "Prochaine garde : Samedi dès 13h",
     horairesWeekend: "Samedi & Dimanche 24h/24 continu",
     itineraireRue: "Itinéraire via Quartier du Golf",
-    photoUrl: PHOTO_DEVANTURE_SOLEIL,
     position: { top: "45%", left: "89%" },
   },
 ];

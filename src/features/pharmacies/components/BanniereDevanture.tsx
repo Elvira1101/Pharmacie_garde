@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Texte } from "@/components/ui";
+import { obtenirUrlImagePublique } from "@/lib/storageImages";
 import { useTheme } from "@/theme";
 
 import type { PharmacieGarde } from "../data/pharmacies";
@@ -14,6 +16,8 @@ export type BanniereDevantureProps = {
 /** Bannière visuelle de la devanture avec note d'avis et statut d'ouverture en direct. */
 export function BanniereDevanture({ pharmacie }: BanniereDevantureProps) {
   const { couleurs, espacements, rayons } = useTheme();
+  const imageUrl = obtenirUrlImagePublique(pharmacie.imagePath);
+  const [imageEnErreur, setImageEnErreur] = useState(false);
 
   return (
     <View
@@ -54,14 +58,17 @@ export function BanniereDevanture({ pharmacie }: BanniereDevantureProps) {
         </Texte>
       </View>
 
-      {/* Photo de la devanture */}
-      <Image
-        source={{ uri: pharmacie.photoUrl }}
-        contentFit="cover"
-        transition={200}
-        accessibilityLabel={`Devanture de ${pharmacie.nom}`}
-        style={StyleSheet.absoluteFill}
-      />
+      {imageUrl && !imageEnErreur ? (
+        <Image
+          source={{ uri: imageUrl }}
+          contentFit="cover"
+          cachePolicy="disk"
+          transition={200}
+          accessibilityLabel={`Devanture de ${pharmacie.nom}`}
+          onError={() => setImageEnErreur(true)}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
 
       {/* Badge supérieur droit : Note & Avis */}
       <View

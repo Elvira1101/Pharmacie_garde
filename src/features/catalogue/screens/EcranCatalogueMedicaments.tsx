@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Bouton, ChampSaisie, Texte } from "@/components/ui";
+import { obtenirUrlImagePublique } from "@/lib/storageImages";
 import { useTheme } from "@/theme";
 
 import { useCatalogue } from "../hooks/useCatalogue";
@@ -34,6 +36,9 @@ function CarteOffre({
   onAjouter: (offre: Offre) => void;
 }) {
   const { couleurs, espacements, rayons } = useTheme();
+  const imageUrl = obtenirUrlImagePublique(offre.medicament.image_path);
+  const [imageErreurPour, setImageErreurPour] = useState<string | null>(null);
+  const imageEnErreur = imageErreurPour === imageUrl;
   const detailsMedicament = [
     offre.medicament.principe_actif,
     offre.medicament.dosage,
@@ -51,15 +56,46 @@ function CarteOffre({
         backgroundColor: couleurs.surface,
       }}
     >
-      <View style={{ gap: espacements.xs }}>
-        <Texte variante="titre2" poids="gras">
-          {offre.medicament.nom}
-        </Texte>
-        {detailsMedicament.length > 0 ? (
-          <Texte variante="secondaire" couleur="texteSecondaire">
-            {detailsMedicament.join(" · ")}
+      <View style={{ flexDirection: "row", gap: espacements.s }}>
+        <View
+          style={{
+            width: 72,
+            height: 72,
+            borderRadius: rayons.moyen,
+            overflow: "hidden",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: couleurs.surfaceSecondaire,
+          }}
+        >
+          {imageUrl && !imageEnErreur ? (
+            <Image
+              source={{ uri: imageUrl }}
+              contentFit="cover"
+              cachePolicy="disk"
+              transition={150}
+              accessibilityLabel={`Photo de ${offre.medicament.nom}`}
+              onError={() => setImageErreurPour(imageUrl)}
+              style={{ width: "100%", height: "100%" }}
+            />
+          ) : (
+            <Ionicons
+              name="medkit-outline"
+              size={28}
+              color={couleurs.texteSecondaire}
+            />
+          )}
+        </View>
+        <View style={{ flex: 1, gap: espacements.xs }}>
+          <Texte variante="titre2" poids="gras">
+            {offre.medicament.nom}
           </Texte>
-        ) : null}
+          {detailsMedicament.length > 0 ? (
+            <Texte variante="secondaire" couleur="texteSecondaire">
+              {detailsMedicament.join(" · ")}
+            </Texte>
+          ) : null}
+        </View>
       </View>
 
       <View style={{ gap: 2 }}>
@@ -130,6 +166,7 @@ export function EcranCatalogueMedicaments() {
   const router = useRouter();
   const { offres, categories } = useCatalogue();
   const ajouter = usePanierStore((state) => state.ajouter);
+  const vider = usePanierStore((state) => state.vider);
   const lignesPanier = usePanierStore((state) => state.lignes);
   const [recherche, setRecherche] = useState("");
   const [categorieActive, setCategorieActive] = useState<string | null>(null);
@@ -158,6 +195,30 @@ export function EcranCatalogueMedicaments() {
   );
 
   function ajouterAuPanier(offre: Offre) {
+    const panier = usePanierStore.getState();
+    if (panier.pharmacieId && panier.pharmacieId !== offre.pharmacie_id) {
+      Alert.alert(
+        "Changer de pharmacie ?",
+        "Votre panier contient déjà des médicaments provenant d'une autre pharmacie. Vous devez finaliser ou vider votre panier avant de commander dans cette pharmacie.",
+        [
+          {
+            text: "Conserver mon panier actuel",
+            style: "cancel",
+          },
+          {
+            text: "Vider mon panier et changer de pharmacie",
+            style: "destructive",
+            onPress: () => {
+              vider();
+              const erreur = ajouter(offre);
+              if (erreur) Alert.alert("Panier non modifié", erreur);
+            },
+          },
+        ],
+      );
+      return;
+    }
+
     const erreur = ajouter(offre);
     if (erreur) Alert.alert("Panier non modifié", erreur);
   }

@@ -238,17 +238,17 @@ export function EcranPanier() {
           <>
             {lignesListe.map((ligne) => (
               <LigneArticle
-                key={ligne.stockId}
+                key={ligne.offreId}
                 ligne={ligne}
                 onQuantite={(quantite) => {
                   if (quantite < 1) {
-                    retirer(ligne.stockId);
+                    retirer(ligne.offreId);
                     return;
                   }
-                  const erreur = modifierQuantite(ligne.stockId, quantite);
+                  const erreur = modifierQuantite(ligne.offreId, quantite);
                   if (erreur) Alert.alert("Quantité non modifiée", erreur);
                 }}
-                onRetirer={() => retirer(ligne.stockId)}
+                onRetirer={() => retirer(ligne.offreId)}
               />
             ))}
 

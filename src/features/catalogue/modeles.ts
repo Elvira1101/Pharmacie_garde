@@ -13,6 +13,7 @@ export const schemaPharmacie = z.object({
   ville: z.string(),
   quartier: z.string().nullable().optional(),
   telephone: z.string().nullable().optional(),
+  image_path: z.string().nullable().optional(),
   statut: z.string(),
 });
 
@@ -25,6 +26,7 @@ export const schemaMedicament = z.object({
   dosage: z.string().nullable().optional(),
   forme: z.string().nullable().optional(),
   ordonnance_requise: z.boolean(),
+  image_path: z.string().nullable().optional(),
   statut: z.string(),
 });
 
